@@ -33,9 +33,12 @@ outputs and compiler caches stay under ignored `build/`. It does not publish.
 `openbor-host-v1` registers the module factory as
 `globalThis.__RETROM_OPENBOR_MODULE_V1__`. The factory supports `noInitialRun`,
 `canvas`, `locateFile`, `onAbort` and `onExit`; it exposes `FS`, `callMain`,
-`retromFrames`, `retromKeys`, `retromStopped`, `retromSetPaused`,
-`retromStop` and `retromDispose`. Stop wakes the suspended frame and runs SDL
-cleanup; disposal closes its audio context.
+`HEAPU8`, `retromFrames`, `retromKeys`, `retromStopped`, `retromSetPaused`,
+`retromStop`, `retromDispose`, `retromContentIOAsyncify` and
+`retromWhenAsyncifyDone`. Asyncify instruments `wasi_snapshot_preview1.fd_read`
+with a rewind-safe `doReadv` hook so virtual `/Paks/game.pak` files can satisfy
+on-demand range reads without preloading the entire archive. Stop wakes the
+suspended frame and runs SDL cleanup; disposal closes its audio context.
 
 ## Save semantics
 
