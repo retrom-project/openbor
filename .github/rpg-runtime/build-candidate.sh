@@ -13,4 +13,12 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e EM_CACHE=/cache \
   bash -c 'export EM_CACHE=/cache; bash .github/rpg-runtime/test-web.sh && emcmake cmake -S engine/web -B build/web -DCMAKE_BUILD_TYPE=Release && cmake --build build/web -j4 && python3 .github/rpg-runtime/licenses.py /cache'
 cp "$root/build/web/openbor.mjs" "$root/build/web/openbor.wasm" "$root/LICENSE" "$root/build/web/LICENSES.txt" "$output/"
 cat "$root/engine/web/host-export.js" >> "$output/openbor.mjs"
+python3 - "$output/openbor.mjs" <<'PY'
+from pathlib import Path
+import sys
+text = Path(sys.argv[1]).read_text(encoding='utf-8')
+for token in ('importPattern = /^(fd_read|', 'Module["HEAPU8"]', 'retromContentIOAsyncify', 'retromWhenAsyncifyDone', 'installRetromReadv'):
+    if token not in text:
+        raise SystemExit(f'OPENBOR_ASYNCIFY_EXPORT_MISSING:{token}')
+PY
 python3 "$root/.github/rpg-runtime/candidate.py" "$output"
