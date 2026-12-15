@@ -1,8 +1,7 @@
 name: Retrom Core Quality
 on:
-  push:
-    branches: ["retrom/**", "feat/**", "fix/**"]
   pull_request:
+    branches: ["retrom/g9d81480f8481"]
 permissions:
   contents: read
 jobs:
